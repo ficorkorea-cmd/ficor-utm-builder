@@ -36,7 +36,7 @@
   const channelById = (id) => {
     if (id === CUSTOM_ID) {
       return {
-        id: CUSTOM_ID, group: "직접 입력", label: $("customChName").value.trim() || "직접 입력",
+        id: CUSTOM_ID, group: "직접 입력", label: "직접 입력",
         source: R.sanitize($("customChSource").value), medium: R.sanitize($("customChMedium").value),
         ga4: "직접 입력 값 기준 (GA4 기본 채널 규칙으로 분류)", content: "optional", term: "keyword", userDefined: true
       };
