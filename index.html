@@ -46,10 +46,9 @@
 
           <div class="field" id="customChanWrap" hidden>
             <span class="label">직접 입력 <em class="req on">필수</em></span>
-            <div class="row three">
-              <label class="sub"><small>위치 이름 (기록용, 선택)</small><input type="text" id="customChName" placeholder="예: 네이버 톡톡 자동응답"></label>
+            <div class="row two-one">
               <label class="sub"><small>utm_source</small><input type="text" id="customChSource" placeholder="예: naver_talk"></label>
-              <label class="sub"><small>utm_medium</small><input type="text" id="customChMedium" placeholder="예: message"></label>
+              <label class="sub"><small>utm_medium</small><input type="text" id="customChMedium" list="mediumList" placeholder="예: message"><datalist id="mediumList"><option value="social"><option value="message"><option value="blog"><option value="community"><option value="qr"><option value="influencer"><option value="referral"></datalist></label>
             </div>
             <span class="hint">영문 소문자·숫자·밑줄만 사용합니다 (한글·공백은 자동 정리). medium은 social, message, blog, qr 등 기존 값을 권장합니다.</span>
           </div>
