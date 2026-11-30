@@ -32,7 +32,17 @@
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
-  const channelById = (id) => P.channels.find((c) => c.id === id) || null;
+  const CUSTOM_ID = "__custom";
+  const channelById = (id) => {
+    if (id === CUSTOM_ID) {
+      return {
+        id: CUSTOM_ID, group: "직접 입력", label: $("customChName").value.trim() || "직접 입력",
+        source: R.sanitize($("customChSource").value), medium: R.sanitize($("customChMedium").value),
+        ga4: "직접 입력 값 기준 (GA4 기본 채널 규칙으로 분류)", content: "optional", term: "keyword", userDefined: true
+      };
+    }
+    return P.channels.find((c) => c.id === id) || null;
+  };
 
   /* ── 탭 ── */
   function showTab(name) {
@@ -49,6 +59,7 @@
     const groups = [...new Set(P.channels.map((c) => c.group))];
     $("channel").innerHTML = `<option value="">선택하세요</option>` + groups.map((g) =>
       `<optgroup label="${esc(g)}">${P.channels.filter((c) => c.group === g && !c.deprecated).map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</optgroup>`).join("");
+    $("channel").insertAdjacentHTML("beforeend", `<optgroup label="직접 입력"><option value="${CUSTOM_ID}">목록에 없는 위치 (직접 입력)</option></optgroup>`);
     $("cObjective").innerHTML = opts(P.objectives, "", true);
     $("cPromotion").innerHTML = opts(P.promotions, "", true);
     $("cProduct").innerHTML = opts(P.products, "전 상품", true);
@@ -87,6 +98,10 @@
     if (!v.landing) need.push("랜딩 URL");
     if (!v.ch) need.push("링크 위치");
     if (v.ch && v.ch.custom && !v.source) need.push("크리에이터 ID");
+    if (v.ch && v.ch.userDefined) {
+      if (!v.source) need.push("utm_source");
+      if (!v.medium) need.push("utm_medium");
+    }
     if (!v.campaign) need.push("캠페인");
     if (v.ch && !v.metaMode && !v.fixed) {
       if (v.ch.content === "required" && !v.name) need.push("소재명");
@@ -97,6 +112,7 @@
     if (res.dest === "invalid") res.checks.push({ level: "error", text: "URL 형식이 아닙니다. https:// 부터 입력하세요." });
     if (res.dest === "coupang") res.checks.push({ level: "error", text: "쿠팡 링크는 외부 파라미터로 유입 추적이 되지 않아 만들지 않습니다." });
     if (res.dest === "other") res.checks.push({ level: "warn", text: "자사몰 도메인이 아닙니다. 주소를 확인하세요." });
+    if (v.ch && v.ch.userDefined && v.source && v.medium) res.checks.push({ level: "info", text: "목록에 없는 위치로 직접 입력했습니다. 자주 쓰는 위치라면 presets.js에 추가해 두면 목록에서 고를 수 있습니다." });
     if (v.nameRaw && /[^a-zA-Z0-9_\s\-.]/.test(v.nameRaw)) res.checks.push({ level: "warn", text: "소재명의 한글·특수문자는 자동으로 빠졌습니다." });
     if (v.campaign) res.checks.push(...R.checkCampaign(v.campaign));
     if (res.checks.some((c) => c.level === "error" || c.level === "pending")) return res;
@@ -155,6 +171,7 @@
     }
     ["campaignWrap", "contentWrap", "termWrap"].forEach((id) => $(id).classList.toggle("is-off", blocked));
     $("customSourceWrap").hidden = !(ch && ch.custom);
+    $("customChanWrap").hidden = !(ch && ch.userDefined);
     const metaOk = !!(ch && ch.meta) && dest !== "smartstore";
     $("metaModeWrap").hidden = !metaOk;
     if (!metaOk) $("metaMode").checked = false;
@@ -177,7 +194,7 @@
 
     $("termWrap").hidden = meta || !(ch && ch.term);
     const kw = !!(ch && ch.term === "keyword");
-    $("termTitle").textContent = kw ? "검색 키워드" : "타겟";
+    $("termTitle").textContent = kw ? (ch.userDefined ? "용어 (utm_term)" : "검색 키워드") : "타겟";
     $("termTargetRow").hidden = kw;
     $("termKeywordRow").hidden = !kw;
 
